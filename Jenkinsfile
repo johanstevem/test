@@ -2,12 +2,13 @@ pipeline {
     agent any
 
     tools {
-        nodejs "Node20" // Asume que tienes configurada una instalación llamada "Node18" en Jenkins
+        nodejs "Node20"
     }
 
     stages {
         stage('Instalar dependencias') {
             steps {
+                sh 'rm -rf node_modules package-lock.json'
                 sh 'npm install'
             }
         }
@@ -19,18 +20,12 @@ pipeline {
         }
 
         stage('Construir Imagen Docker') {
-            when {
-                expression { currentBuild.result == null || currentBuild.result == 'SUCCESS' }
-            }
             steps {
                 sh 'docker build -t hola-mundo-node:latest .'
             }
         }
 
         stage('Ejecutar Contenedor Node.js') {
-            when {
-                expression { currentBuild.result == null || currentBuild.result == 'SUCCESS' }
-            }
             steps {
                 sh '''
                     docker stop hola-mundo-node || true
